@@ -18,7 +18,8 @@ Written by Cole Perera and Aditya Parnandi for Sheffield Formula Racing 2025
 extern twai_node_handle_t stCANBus0;
 extern uint8_t byMACAddress[6];
 extern esp_reset_reason_t eResetReason;
-
+extern stADCHandles_t stADCHandle1;
+extern stADCHandles_t stADCHandle2;
 /* --------------------------- Definitions ----------------------------- */
 #define TIME_BETWEEN_CAN_MSGS 100  // ms
 
@@ -112,10 +113,10 @@ void task_1ms(void)
     float fVPrechargeCarSide = 0.0;    // voltage on car side (load side)
     
     // Read ADC values
-    fVPrechargeAccuSide = read_adc_voltage(ADC_PRECHARGE_ACCU_SIDE); //where from??
-    fVPrechargeCarSide = read_adc_voltage(ADC_PRECHARGE_CAR_SIDE);
+    fVPrechargeAccuSide = adc_read_voltage(&stADCHandle1);
+    fVPrechargeCarSide = adc_read_voltage(&stADCHandle2);
 
-    float fVDifference = abs(fVPrechargeCarSide - fVPrechargeAccuSide);
+    float fVDifference = fabsf(fVPrechargeCarSide - fVPrechargeAccuSide);
     if (fVDifference < VOLTAGE_THRESHOLD_PRECHARGE) {
         bPrechargeComplete = TRUE;
         ESP_LOGI(SFR_TAG, "Precharge complete: voltage diff = %.2fV", fVDifference);
@@ -222,18 +223,14 @@ void check_main_contactors_closed(void)
     * Sets bMainContactorsClosed flag to TRUE when voltage difference is within threshold
     */
     
-    // TODO: Replace with actual ADC readings
     float fMainPosAccuSide = 0.0;    // voltage on accumulator side (battery +)
     float fMainPosCarSide = 0.0;     // voltage on car side (load +)
 
-    // Read ADC values for main positive contactor
-     fMainPosAccuSide = read_adc_voltage(ADC_MAIN_POS_ACCU_SIDE);
-     fMainPosCarSide = read_adc_voltage(ADC_MAIN_POS_CAR_SIDE);
+    // Read ADC values for main positive contactor - reusing same ADC handles
+    fMainPosAccuSide = adc_read_voltage(&stADCHandle1);
+    fMainPosCarSide = adc_read_voltage(&stADCHandle2);
     
-    float fVDifference = fMainPosAccuSide - fMainPosCarSide;
-    if (fVDifference < 0) {
-        fVDifference = -fVDifference;  // Absolute value
-    }
+    float fVDifference = fabsf(fMainPosAccuSide - fMainPosCarSide);
     
     if (fVDifference < VOLTAGE_THRESHOLD_MAIN) {
         bMainContactorsClosed = TRUE;
