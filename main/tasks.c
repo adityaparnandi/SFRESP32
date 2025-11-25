@@ -79,6 +79,14 @@ void task_1ms(void)
     qwtTaskTimer = esp_timer_get_time();
     astTaskState[eTASK_1MS] = eTASK_ACTIVE;
 
+    /* check BMS ON */
+    //BMS ok then 
+
+    //if contactor closed then precharge
+    //if precharged close main contactor
+    // contacor closed then do nothing
+//BMS not ok then open main contactor and precharge
+
     /* Update time since power up */
     dwTimeSincePowerUpms++;
 
